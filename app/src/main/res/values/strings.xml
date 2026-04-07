@@ -1,3 +1,55 @@
 <resources>
-    <string name="app_name">First application</string>
+    <string name="app_name">QuestLife</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_quests">Quests</string>
+    <string name="nav_meditate">Meditate</string>
+    <string name="nav_shop">Shop</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Welcome back, Hero!</string>
+    <string name="home_level_label">Level</string>
+    <string name="home_xp_label">XP</string>
+    <string name="home_active_quests">Active Quests</string>
+    <string name="home_streak_label">Day Streak</string>
+    <string name="home_streak_motivation">Keep it up!</string>
+
+    <!-- Quests -->
+    <string name="quests_tab_active">Active</string>
+    <string name="quests_tab_completed">Completed</string>
+    <string name="quests_fab_new">New Quest</string>
+    <string name="quest_xp_reward">+%d XP</string>
+    <string name="quest_time_remaining">%s remaining</string>
+    <string name="difficulty_easy">Easy</string>
+    <string name="difficulty_medium">Medium</string>
+    <string name="difficulty_hard">Hard</string>
+
+    <!-- Meditate -->
+    <string name="meditate_title">Focus Session</string>
+    <string name="meditate_start">Start Session</string>
+    <string name="meditate_cancel">Cancel Session</string>
+    <string name="meditate_xp_preview">Complete for +%d XP</string>
+    <string name="meditate_duration_label">Duration: %d min</string>
+
+    <!-- Shop -->
+    <string name="shop_title">Reward Shop</string>
+    <string name="shop_balance_label">Your XP Balance</string>
+    <string name="shop_redeem">Redeem</string>
+    <string name="shop_xp_cost">%d XP</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_notifications_label">Notifications</string>
+    <string name="profile_daily_reminder">Daily Quest Reminder</string>
+    <string name="profile_streak_reminder">Streak Alert</string>
+    <string name="profile_xp_updates">XP Updates</string>
+    <string name="profile_stats_label">Stats</string>
+    <string name="profile_level_stat">Level</string>
+    <string name="profile_total_xp_stat">Total XP</string>
+    <string name="profile_quests_stat">Quests Done</string>
+    <string name="profile_avatar_description">User avatar</string>
+    <string name="profile_default_name">Hero</string>
+    <string name="profile_default_title">Novice Adventurer</string>
 </resources>
