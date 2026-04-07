@@ -2,4 +2,31 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- QuestLife Brand Colors -->
+    <color name="purple_primary">#7B2FBE</color>
+    <color name="purple_light">#9C4FE0</color>
+    <color name="purple_dark">#5A1A9A</color>
+    <color name="gold_xp">#FFB300</color>
+    <color name="gold_light">#FFD54F</color>
+
+    <!-- Backgrounds -->
+    <color name="bg_dark">#1A1A2E</color>
+    <color name="bg_surface">#16213E</color>
+    <color name="bg_card">#0F3460</color>
+    <color name="nav_background">#0D0D1A</color>
+
+    <!-- Text -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B0B0C8</color>
+    <color name="text_muted">#6B6B8A</color>
+
+    <!-- Difficulty Badge Colors -->
+    <color name="difficulty_easy">#4CAF50</color>
+    <color name="difficulty_medium">#FF9800</color>
+    <color name="difficulty_hard">#F44336</color>
+
+    <!-- Navigation -->
+    <color name="nav_active">#9C4FE0</color>
+    <color name="nav_inactive">#6B6B8A</color>
 </resources>
