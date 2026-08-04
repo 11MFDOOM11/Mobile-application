@@ -11,14 +11,25 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.firstapplication.R;
+import com.example.firstapplication.controllers.MeditateController;
+import com.example.firstapplication.controllers.XpController;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.slider.Slider;
 
 public class MeditateFragment extends Fragment {
 
-    private static final int XP_PER_MINUTE = 10;
-    private boolean isSessionRunning = false;
+    private static final int XP_PER_MINUTE = MeditateController.XP_PER_MINUTE;
+
+    private final MeditateController meditateController = new MeditateController();
+    private XpController xpController;
+
+    private CircularProgressIndicator progressTimer;
+    private TextView tvTimerDisplay;
+    private TextView tvXpPreview;
+    private TextView tvDurationLabel;
+    private Slider sliderDuration;
+    private MaterialButton btnStartCancel;
 
     @Nullable
     @Override
@@ -31,52 +42,90 @@ public class MeditateFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        CircularProgressIndicator progressTimer = view.findViewById(R.id.progress_timer);
-        TextView tvTimerDisplay = view.findViewById(R.id.tv_timer_display);
-        TextView tvXpPreview = view.findViewById(R.id.tv_xp_preview);
-        TextView tvDurationLabel = view.findViewById(R.id.tv_duration_label);
-        Slider sliderDuration = view.findViewById(R.id.slider_duration);
-        MaterialButton btnStartCancel = view.findViewById(R.id.btn_start_cancel);
+        xpController = XpController.getInstance(requireContext());
+
+        progressTimer = view.findViewById(R.id.progress_timer);
+        tvTimerDisplay = view.findViewById(R.id.tv_timer_display);
+        tvXpPreview = view.findViewById(R.id.tv_xp_preview);
+        tvDurationLabel = view.findViewById(R.id.tv_duration_label);
+        sliderDuration = view.findViewById(R.id.slider_duration);
+        btnStartCancel = view.findViewById(R.id.btn_start_cancel);
 
         // Set initial state for default duration (5 min)
         int initialMinutes = (int) sliderDuration.getValue();
-        updateTimerDisplay(tvTimerDisplay, initialMinutes);
-        updateXpPreview(tvXpPreview, initialMinutes);
-        updateDurationLabel(tvDurationLabel, initialMinutes);
+        updateTimerDisplay(initialMinutes, 0);
+        updateXpPreview(initialMinutes);
+        updateDurationLabel(initialMinutes);
         progressTimer.setProgress(100, false);
 
         // Update displays when slider moves
         sliderDuration.addOnChangeListener((slider, value, fromUser) -> {
             int minutes = (int) value;
-            updateTimerDisplay(tvTimerDisplay, minutes);
-            updateXpPreview(tvXpPreview, minutes);
-            updateDurationLabel(tvDurationLabel, minutes);
+            updateTimerDisplay(minutes, 0);
+            updateXpPreview(minutes);
+            updateDurationLabel(minutes);
         });
 
         // Start / Cancel toggle
         btnStartCancel.setOnClickListener(v -> {
-            isSessionRunning = !isSessionRunning;
-            if (isSessionRunning) {
-                btnStartCancel.setText(R.string.meditate_cancel);
-                sliderDuration.setEnabled(false);
+            if (meditateController.isRunning()) {
+                cancelSession();
             } else {
-                btnStartCancel.setText(R.string.meditate_start);
-                sliderDuration.setEnabled(true);
-                progressTimer.setProgress(100, true);
-                updateTimerDisplay(tvTimerDisplay, (int) sliderDuration.getValue());
+                startSession((int) sliderDuration.getValue());
             }
         });
     }
 
-    private void updateTimerDisplay(TextView tv, int minutes) {
-        tv.setText(String.format("%02d:00", minutes));
+    private void startSession(int minutes) {
+        btnStartCancel.setText(R.string.meditate_cancel);
+        sliderDuration.setEnabled(false);
+
+        meditateController.start(minutes, new MeditateController.OnSessionListener() {
+            @Override
+            public void onTick(int secondsRemaining, int totalSeconds) {
+                int elapsedMinutes = secondsRemaining / 60;
+                int elapsedSeconds = secondsRemaining % 60;
+                tvTimerDisplay.setText(String.format("%02d:%02d", elapsedMinutes, elapsedSeconds));
+                int progress = totalSeconds == 0 ? 0 : (int) (secondsRemaining * 100L / totalSeconds);
+                progressTimer.setProgress(progress, true);
+            }
+
+            @Override
+            public void onFinish(int minutes) {
+                xpController.addXp(minutes * XP_PER_MINUTE);
+                resetSessionUi();
+            }
+        });
     }
 
-    private void updateXpPreview(TextView tv, int minutes) {
-        tv.setText(getString(R.string.meditate_xp_preview, minutes * XP_PER_MINUTE));
+    private void cancelSession() {
+        meditateController.cancel();
+        resetSessionUi();
     }
 
-    private void updateDurationLabel(TextView tv, int minutes) {
-        tv.setText(getString(R.string.meditate_duration_label, minutes));
+    private void resetSessionUi() {
+        btnStartCancel.setText(R.string.meditate_start);
+        sliderDuration.setEnabled(true);
+        progressTimer.setProgress(100, true);
+        int minutes = (int) sliderDuration.getValue();
+        updateTimerDisplay(minutes, 0);
+    }
+
+    private void updateTimerDisplay(int minutes, int seconds) {
+        tvTimerDisplay.setText(String.format("%02d:%02d", minutes, seconds));
+    }
+
+    private void updateXpPreview(int minutes) {
+        tvXpPreview.setText(getString(R.string.meditate_xp_preview, minutes * XP_PER_MINUTE));
+    }
+
+    private void updateDurationLabel(int minutes) {
+        tvDurationLabel.setText(getString(R.string.meditate_duration_label, minutes));
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        meditateController.cancel();
     }
 }

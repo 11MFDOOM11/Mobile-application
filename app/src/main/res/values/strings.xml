@@ -12,6 +12,7 @@
     <string name="home_greeting">Welcome back, Hero!</string>
     <string name="home_level_label">Level</string>
     <string name="home_xp_label">XP</string>
+    <string name="home_xp_value_format">%d / %d</string>
     <string name="home_active_quests">Active Quests</string>
     <string name="home_streak_label">Day Streak</string>
     <string name="home_streak_motivation">Keep it up!</string>
@@ -22,9 +23,19 @@
     <string name="quests_fab_new">New Quest</string>
     <string name="quest_xp_reward">+%d XP</string>
     <string name="quest_time_remaining">%s remaining</string>
+    <string name="quest_overdue">Past due</string>
+    <string name="quest_completed_label">Completed</string>
     <string name="difficulty_easy">Easy</string>
     <string name="difficulty_medium">Medium</string>
     <string name="difficulty_hard">Hard</string>
+    <string name="quest_completed_toast">Quest complete! +%d XP</string>
+    <string name="quest_dialog_title">New Quest</string>
+    <string name="quest_dialog_name_hint">Quest name</string>
+    <string name="quest_dialog_description_hint">Description (optional)</string>
+    <string name="quest_dialog_days_hint">Days to complete</string>
+    <string name="quest_dialog_create">Create</string>
+    <string name="quest_dialog_cancel">Cancel</string>
+    <string name="quest_dialog_name_required">Quest name is required</string>
 
     <!-- Meditate -->
     <string name="meditate_title">Focus Session</string>
@@ -38,6 +49,8 @@
     <string name="shop_balance_label">Your XP Balance</string>
     <string name="shop_redeem">Redeem</string>
     <string name="shop_xp_cost">%d XP</string>
+    <string name="shop_redeem_success">Redeemed %1$s for %2$d XP!</string>
+    <string name="shop_redeem_failure">Not enough XP to redeem %s</string>
 
     <!-- Profile -->
     <string name="profile_title">Profile</string>
