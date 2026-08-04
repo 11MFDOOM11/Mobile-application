@@ -13,9 +13,23 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.firstapplication.R;
+import com.example.firstapplication.adapters.QuestAdapter;
+import com.example.firstapplication.controllers.QuestController;
+import com.example.firstapplication.controllers.XpController;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 public class HomeFragment extends Fragment {
+
+    private QuestController questController;
+    private XpController xpController;
+    private QuestAdapter questAdapter;
+
+    private LinearProgressIndicator progressXp;
+    private TextView tvLevelValue;
+    private TextView tvXpValue;
+
+    private XpController.OnXpChangeListener xpChangeListener;
+    private QuestController.OnQuestsChangedListener questsChangedListener;
 
     @Nullable
     @Override
@@ -28,26 +42,55 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // XP progress bar — starts at 0/1000
-        LinearProgressIndicator progressXp = view.findViewById(R.id.progress_xp);
-        progressXp.setMax(1000);
-        progressXp.setProgress(0, false);
+        xpController = XpController.getInstance(requireContext());
+        questController = QuestController.getInstance();
 
-        // Level and XP display
-        TextView tvLevelValue = view.findViewById(R.id.tv_level_value);
-        TextView tvXpValue = view.findViewById(R.id.tv_xp_value);
-        tvLevelValue.setText("1");
-        tvXpValue.setText("0 / 1000");
+        progressXp = view.findViewById(R.id.progress_xp);
+        progressXp.setMax(xpController.getXpForNextLevel());
 
-        // Streak counter
+        tvLevelValue = view.findViewById(R.id.tv_level_value);
+        tvXpValue = view.findViewById(R.id.tv_xp_value);
+
+        // Streak counter — no streak source of truth yet
         TextView tvStreakValue = view.findViewById(R.id.tv_streak_value);
         tvStreakValue.setText("0");
 
         // Horizontal active-quests RecyclerView
         RecyclerView rvActiveQuests = view.findViewById(R.id.rv_active_quests);
-        LinearLayoutManager horizontalLayout = new LinearLayoutManager(
-                getContext(), LinearLayoutManager.HORIZONTAL, false);
-        rvActiveQuests.setLayoutManager(horizontalLayout);
-        // Adapter injected by a future QuestManager / ViewModel
+        rvActiveQuests.setLayoutManager(new LinearLayoutManager(
+                getContext(), LinearLayoutManager.HORIZONTAL, false));
+        questAdapter = new QuestAdapter(true, null);
+        rvActiveQuests.setAdapter(questAdapter);
+
+        updateXpDisplay(xpController.getCurrentXp(), xpController.getLevel(), xpController.getXpForNextLevel());
+        questAdapter.setQuests(questController.getActiveQuests());
+
+        xpChangeListener = (currentXp, level, xpForNextLevel) ->
+                updateXpDisplay(currentXp, level, xpForNextLevel);
+        xpController.addListener(xpChangeListener);
+
+        questsChangedListener = () -> questAdapter.setQuests(questController.getActiveQuests());
+        questController.addListener(questsChangedListener);
+    }
+
+    private void updateXpDisplay(int currentXp, int level, int xpForNextLevel) {
+        int xpInLevel = currentXp % xpForNextLevel;
+        progressXp.setMax(xpForNextLevel);
+        progressXp.setProgress(xpInLevel, true);
+        tvLevelValue.setText(String.valueOf(level));
+        tvXpValue.setText(getString(R.string.home_xp_value_format, xpInLevel, xpForNextLevel));
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (xpChangeListener != null) {
+            xpController.removeListener(xpChangeListener);
+            xpChangeListener = null;
+        }
+        if (questsChangedListener != null) {
+            questController.removeListener(questsChangedListener);
+            questsChangedListener = null;
+        }
     }
 }
